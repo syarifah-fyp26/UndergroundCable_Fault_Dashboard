@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102b46">
+  <title>Underground Cable Fault Monitor</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --navy: #102b46;
+      --blue: #216b9a;
+      --ink: #14283a;
+      --muted: #63778a;
+      --line: #dce5ec;
+      --surface: #ffffff;
+      --canvas: #f3f7fa;
+      --green: #16845b;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--canvas); color: var(--ink); font: 16px/1.5 Inter, "Segoe UI", Arial, sans-serif; }
+    .topbar { background: #c2185b; color: #fff; padding: 26px max(24px, calc((100vw - 1240px) / 2)); }
+    .topbar-inner { max-width: 1240px; margin: auto; }
+    .eyebrow { margin: 0 0 7px; color: #ffe3ef; font-size: 12px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+    h1 { margin: 0; max-width: 860px; font-size: clamp(25px, 4vw, 38px); font-weight: 650; letter-spacing: -.025em; line-height: 1.15; }
+    .subtitle { margin: 10px 0 0; color: #fff; max-width: 740px; }
+    main { width: min(1240px, calc(100% - 40px)); margin: 26px auto 44px; }
+    .summary { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin-bottom: 18px; }
+    .channel { color: var(--muted); font-size: 14px; }
+    .channel strong { color: var(--ink); }
+    .actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .status { color: var(--green); font-size: 13px; font-weight: 650; }
+    button, .link-button { border: 1px solid #b8cbd8; border-radius: 8px; background: white; color: var(--navy); padding: 9px 13px; font: inherit; font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer; }
+    button:hover, .link-button:hover { background: #f0f7fb; border-color: #7fa9c3; }
+    button:focus-visible, a:focus-visible { outline: 3px solid #82c7f0; outline-offset: 2px; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .card { min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: 0 3px 12px rgba(20, 40, 58, .045); }
+    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 15px 17px; border-bottom: 1px solid var(--line); }
+    .card h2 { margin: 0; font-size: 17px; font-weight: 650; }
+    .field-tag { flex: none; border-radius: 999px; background: #edf5fa; color: var(--blue); padding: 4px 9px; font-size: 12px; font-weight: 700; }
+    .chart-frame { display: block; width: 100%; height: 340px; border: 0; background: white; }
+    .wide { grid-column: 1 / -1; width: min(100%, 800px); justify-self: center; }
+    .wide .chart-frame { height: 370px; }
+    .legend { margin-top: 18px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 10px; background: white; color: var(--muted); font-size: 14px; }
+    .legend strong { color: var(--ink); }
+    .legend p { margin: 0; }
+    .legend p + p { margin-top: 7px; }
+    footer { margin-top: 18px; color: var(--muted); font-size: 12px; text-align: center; }
+    @media (max-width: 760px) {
+      .topbar { padding: 23px 20px; }
+      main { width: min(100% - 28px, 620px); margin-top: 18px; }
+      .grid { grid-template-columns: 1fr; gap: 14px; }
+      .wide { grid-column: auto; }
+      .chart-frame, .wide .chart-frame { height: 315px; }
+      .summary { align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <p class="eyebrow">FYP · Live monitoring</p>
+      <h1>AI-Based Underground Cable Fault Monitor</h1>
+      <p class="subtitle">Fault detection, classification, and estimated location from the connected ThingSpeak channel.</p>
+    </div>
+  </header>
+  <main>
+    <section class="summary" aria-label="Channel controls">
+      <div class="channel">ThingSpeak channel <strong>3573344</strong> · Public chart view</div>
+      <div class="actions">
+        <span class="status" id="status" role="status">Connecting to ThingSpeak…</span>
+        <button type="button" id="refresh">Refresh charts</button>
+        <a class="link-button" href="https://thingspeak.com/channels/3573344" target="_blank" rel="noopener noreferrer">Open channel ↗</a>
+      </div>
+    </section>
+
+    <section class="grid" aria-label="Cable fault charts">
+      <article class="card">
+        <div class="card-head"><h2>Fault Detection – 0 Healthy, 1 Fault</h2><span class="field-tag">FIELD 1</span></div>
+        <iframe class="chart-frame" title="ThingSpeak Field 1 fault detection chart" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" src="https://thingspeak.com/channels/3573344/charts/1?bgcolor=%23ffffff&amp;color=%23dc2626&amp;dynamic=true&amp;width=auto&amp;height=auto&amp;results=60&amp;type=line&amp;update=15&amp;title=Fault%20Detection%20%E2%80%93%200%20Healthy%2C%201%20Fault"></iframe>
+      </article>
+      <article class="card">
+        <div class="card-head"><h2>Fault Class – 1 SLG, 2 LL, 3 DLG, 4 LLL</h2><span class="field-tag">FIELD 2</span></div>
+        <iframe class="chart-frame" title="ThingSpeak Field 2 fault classification chart" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" src="https://thingspeak.com/channels/3573344/charts/2?bgcolor=%23ffffff&amp;color=%23ec4899&amp;dynamic=true&amp;width=auto&amp;height=auto&amp;results=60&amp;type=line&amp;update=15&amp;title=Fault%20Class%20%E2%80%93%201%20SLG%2C%202%20LL%2C%203%20DLG%2C%204%20LLL"></iframe>
+      </article>
+      <article class="card wide">
+        <div class="card-head"><h2>Predicted Fault Location</h2><span class="field-tag">FIELD 4</span></div>
+        <iframe class="chart-frame" title="ThingSpeak Field 4 predicted fault location chart" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" src="https://thingspeak.com/channels/3573344/charts/4?bgcolor=%23ffffff&amp;color=%232563eb&amp;dynamic=true&amp;width=auto&amp;height=auto&amp;results=60&amp;type=line&amp;update=15&amp;title=Predicted%20Fault%20Location"></iframe>
+      </article>
+    </section>
+
+    <aside class="legend" aria-label="Chart value guide">
+      <p><strong>Value guide:</strong> Detection: 0 = healthy, 1 = fault.</p>
+      <p><strong>Fault class:</strong> 1 = SLG, 2 = LL, 3 = DLG, 4 = LLL. Location values follow the distance unit used by your model.</p>
+    </aside>
+    <footer>Charts are embedded from ThingSpeak. Updates follow the chart refresh setting; use “Refresh charts” to reload them now.</footer>
+  </main>
+  <script>
+    const frames = Array.from(document.querySelectorAll('.chart-frame'));
+    const status = document.getElementById('status');
+    document.getElementById('refresh').addEventListener('click', () => {
+      const stamp = Date.now();
+      for (const frame of frames) {
+        const url = new URL(frame.src);
+        url.searchParams.set('reload', stamp);
+        frame.src = url.toString();
+      }
+      status.textContent = 'Charts refreshed just now';
+    });
+  </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
